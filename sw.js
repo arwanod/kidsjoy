@@ -1,6 +1,6 @@
 // Mode offline. Naikkan VERSION setiap kali ada file yang berubah,
 // supaya iPad mengunduh satu set file baru yang lengkap dan cocok satu sama lain.
-const VERSION = 'kidsjoy-1';
+const VERSION = 'kidsjoy-2';
 const GAMES = ['tracing', 'letters', 'canvas', 'counting', 'memory', 'balloons'];
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png',

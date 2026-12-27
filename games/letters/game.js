@@ -48,7 +48,7 @@ export function mount(ctx) {
     let near = [];
     let pool = ABC.filter((c) => c !== answer);
     if (level === 1) {
-      const group = RHYME.find((g) => g.includes(answer));
+      const group = RHYME.find((g) => g.includes(answer)) || ''; // O dan R tidak punya kembaran bunyi
       pool = pool.filter((c) => !group.includes(c));
     }
     if (level === 3) near = [...(TWINS[answer] || '')].slice(0, 2);
