@@ -25,6 +25,10 @@ Mode offline hanya aktif lewat HTTPS. Lewat alamat WiFi rumah (`http://192.168..
 | Daftar dan warna game | `games/registry.js` |
 | Satu game | `games/<nama>/` (`game.js`, `style.css`, `thumb.svg`) |
 | Maskot | `shared/dino.js` |
+| Kalimat yang diucapkan | `shared/phrases.js` |
+| Ejaan klip suara | `tools/suara/daftar.mjs` |
+
+Klip suara dibuat di komputer dengan `node tools/suara/buat-suara.mjs` (petunjuk ada di awal file itu) dan diperiksa lewat `tools/suara/dengar.html`.
 
 Setelah mengubah file apa pun, naikkan `VERSION` di `sw.js` sebelum mengunggah, supaya iPad mengambil versi baru.
 

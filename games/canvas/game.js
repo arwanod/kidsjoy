@@ -1,6 +1,7 @@
 // Kanvas Ajaib: menggambar bebas. Gambar terakhir tersimpan otomatis di perangkat.
 import { el, ICON, iconButton } from '../../shared/ui.js';
 import { load, save } from '../../shared/store.js';
+import { SAY } from '../../shared/phrases.js';
 import { WORDS, pick } from '../../shared/words.js';
 
 const PAPER = '#fffdf6';
@@ -10,10 +11,10 @@ const STAMPS = ['⭐', '❤️', '🌸', '🦋', '🐱', '🚗'];
 const MAX_UNDO = 5;
 
 const TOOLS = [
-  ['pen', { id: 'Spidol', en: 'Marker' }, '<path d="m10 38 3-11L32 8l8 8-19 19z" fill="#fff"/><path d="m10 38 3-11 8 8z" fill="currentColor"/>'],
-  ['rainbow', { id: 'Kuas pelangi', en: 'Rainbow brush' }, '<path d="M6 36a18 18 0 0 1 36 0" stroke="#e2354f"/><path d="M12 36a12 12 0 0 1 24 0" stroke="#ffc22e"/><path d="M18 36a6 6 0 0 1 12 0" stroke="#1f8fe0"/>'],
-  ['sparkle', { id: 'Kuas bintang', en: 'Star brush' }, '<path d="m20 8 4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#ffc22e" stroke="#e08a00" stroke-width="3"/><path d="M38 32v9M33.5 36.5h9" stroke="#e08a00" stroke-width="4"/>'],
-  ['eraser', { id: 'Penghapus', en: 'Eraser' }, '<path d="m8 30 18-19 14 13-15 16H16z" fill="#ff9fb2"/><path d="m17 21 14 13"/>'],
+  ['pen', SAY.marker, '<path d="m10 38 3-11L32 8l8 8-19 19z" fill="#fff"/><path d="m10 38 3-11 8 8z" fill="currentColor"/>'],
+  ['rainbow', SAY.rainbow, '<path d="M6 36a18 18 0 0 1 36 0" stroke="#e2354f"/><path d="M12 36a12 12 0 0 1 24 0" stroke="#ffc22e"/><path d="M18 36a6 6 0 0 1 12 0" stroke="#1f8fe0"/>'],
+  ['sparkle', SAY.sparkle, '<path d="m20 8 4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#ffc22e" stroke="#e08a00" stroke-width="3"/><path d="M38 32v9M33.5 36.5h9" stroke="#e08a00" stroke-width="4"/>'],
+  ['eraser', SAY.eraser, '<path d="m8 30 18-19 14 13-15 16H16z" fill="#ff9fb2"/><path d="m17 21 14 13"/>'],
 ];
 const icon = (body) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
@@ -45,7 +46,7 @@ export function mount(ctx) {
     return b;
   });
   const mirrorButton = el('button', { type: 'button', class: 'cv-tool', html: icon('<path d="M24 6v36" stroke-dasharray="1 8"/><path d="M17 13v22L6 30V18zM31 13v22l11-5V18z" fill="#c9b0ff"/>'), onclick: () => { mirror = !mirror; ctx.sfx.tap(); ctx.say(mirrorButton.label); sync(); } });
-  mirrorButton.label = { id: 'Cermin ajaib', en: 'Magic mirror' };
+  mirrorButton.label = SAY.mirror;
   mirrorButton.isOn = () => mirror;
   const stampButtons = STAMPS.map((s) => {
     const b = el('button', { type: 'button', class: 'cv-tool cv-stamp', onclick: () => { ctx.sfx.tap(); stamp = s; sync(); } }, s);
@@ -98,7 +99,7 @@ export function mount(ctx) {
     const word = pick(WORDS);
     ctx.setPrompt({
       id: `Yuk, gambar ${word.id}! ${word.emoji}`, en: `Let's draw: ${word.en}! ${word.emoji}`,
-      speech: { id: `Yuk, gambar ${word.id}!`, en: `Let's draw: ${word.en}!` },
+      speech: [SAY.drawThis, word],
     });
   }
 
@@ -260,7 +261,7 @@ export function mount(ctx) {
   document.addEventListener('visibilitychange', onHide);
   ctx.onLang(sync);
   sync();
-  ctx.setPrompt({ id: 'Ayo menggambar!', en: "Let's draw!" });
+  ctx.setPrompt(SAY.letsDraw);
 
   return () => {
     store();

@@ -2,6 +2,7 @@
 // Level 1: dengar nama huruf. Level 2: huruf pertama kata. Level 3: huruf yang hilang.
 import { el, ICON } from '../../shared/ui.js';
 import { PRAISE, TRY_AGAIN } from '../../shared/i18n.js';
+import { SAY, same } from '../../shared/phrases.js';
 import { WORDS, pick, rand, sample, shuffle } from '../../shared/words.js';
 
 const TOTAL = 8;
@@ -30,7 +31,7 @@ export function mount(ctx) {
 
   function repeat() {
     ctx.sfx.tap();
-    if (level === 1) ctx.say({ id: answer.toUpperCase(), en: answer.toUpperCase() });
+    if (level === 1) ctx.say(same(answer.toUpperCase()));
     else ctx.say(word);
   }
 
@@ -69,11 +70,10 @@ export function mount(ctx) {
     }));
     ctx.setProgress(done, TOTAL);
     const up = answer.toUpperCase();
-    const w = word || {};
     const prompts = [
-      { id: 'Cari huruf yang kamu dengar!', en: 'Find the letter you hear!', speech: { id: `Cari huruf. ${up}`, en: `Find the letter. ${up}` } },
-      { id: 'Huruf pertamanya apa?', en: 'What is the first letter?', speech: { id: `${w.id}. Huruf pertamanya apa?`, en: `${w.en}. What is the first letter?` } },
-      { id: 'Huruf apa yang hilang?', en: 'Which letter is missing?', speech: { id: `${w.id}. Huruf apa yang hilang?`, en: `${w.en}. Which letter is missing?` } },
+      { id: 'Cari huruf yang kamu dengar!', en: 'Find the letter you hear!', speech: [SAY.findLetter, same(up)] },
+      { ...SAY.firstLetter, speech: [word, SAY.firstLetter] },
+      { ...SAY.missingLetter, speech: [word, SAY.missingLetter] },
     ];
     ctx.setPrompt(prompts[level - 1], { speak: announce });
   }
@@ -103,8 +103,7 @@ export function mount(ctx) {
       button.disabled = true;
       button.classList.add('wiggle', 'no');
       ctx.sfx.oops();
-      const heard = c.toUpperCase();
-      ctx.say([{ id: `Itu ${heard}.`, en: `That is ${heard}.` }, TRY_AGAIN]);
+      ctx.say([SAY.thatIs, same(c.toUpperCase()), TRY_AGAIN]);
       return;
     }
     locked = true;
@@ -115,8 +114,8 @@ export function mount(ctx) {
     ctx.addStar();
     ctx.setProgress(done, TOTAL);
     const up = answer.toUpperCase();
-    ctx.say(level === 1 ? [pick(PRAISE), { id: up, en: up }] : [pick(PRAISE), { ...word, langs: ctx.lang() === 'id' ? ['id', 'en'] : ['en', 'id'] }]);
-    ctx.later(() => (done >= TOTAL ? ctx.finish({ mistakes, allowed: 2 }) : ask()), level === 1 ? 2200 : 3200);
+    ctx.say(level === 1 ? [pick(PRAISE), same(up)] : [pick(PRAISE), { ...word, langs: ctx.lang() === 'id' ? ['id', 'en'] : ['en', 'id'] }]);
+    ctx.afterSpeech(() => (done >= TOTAL ? ctx.finish({ mistakes, allowed: 2 }) : ask()), level === 1 ? 2200 : 3200);
   }
 
   ask();

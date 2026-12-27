@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Periksa suara Kidsjoy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { margin: 0; padding: 20px 24px 120px; font: 18px/1.4 ui-rounded, system-ui, sans-serif; color: #2b2a4c; background: #fffdf6; }
+h2 { margin: 0 0 8px; font-size: 21px; }
+#varian { margin-bottom: 20px; padding: 16px; border-radius: 22px; background: #e7f1ff; }
+#varian li { flex-wrap: wrap; }
+#varian li span { flex-basis: 100%; }
+#vcmd { -webkit-user-select: text; user-select: text; font-size: 15px; overflow-wrap: anywhere; }
+.pilih { color: #fff; background: #1f7a49; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+p { margin: 0 0 14px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+button { min-height: 48px; padding: 0 18px; border: 0; border-radius: 24px; font: inherit; font-weight: 700; color: #2b2a4c; background: #e6e2f2; }
+button:focus-visible { outline: 4px solid #ffb400; }
+nav button[aria-pressed="true"] { color: #fff; background: #2b2a4c; }
+.utama { color: #fff; background: #1666d8; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 18px; background: #fff; border: 2px solid #e6e2f2; }
+li.main { border-color: #1666d8; }
+li.aneh { background: #ffe3e0; border-color: #d23b2c; }
+li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+small { display: block; color: #5d5a7a; font-size: 14px; }
+footer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: center; padding: 12px 24px; background: #2b2a4c; color: #fff; }
+footer output { flex: 1; min-width: 0; max-height: 84px; overflow: auto; font-size: 15px; -webkit-user-select: text; user-select: text; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Periksa suara</h1>
+<p id="info">Memuat…</p>
+<section id="varian" hidden><h2>Pilih varian</h2><ul id="vlist"></ul><p><b id="vcmd"></b></p></section>
+<nav id="tabs"></nav>
+<ul id="list"></ul>
+<footer><output id="out"></output><button id="copy">Salin</button></footer>
+<script type="module">
+import { clips } from './daftar.mjs';
+const index = await fetch('hasil/index.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const $ = (id) => document.getElementById(id);
+const groups = [...new Set(clips.map((c) => `${c.lang} ${c.group}`))];
+const KEY = 'kidsjoy.suara.aneh';
+const odd = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+const player = new Audio();
+const stamp = Date.now();
+let group = groups[0];
+let playing = 0;
+const voiceOf = (c) => index?.aktif?.[c.lang]?.[0];
+const ready = new Set((index?.suara || []).flatMap((v) => v.clips.map((k) => `${v.voice}/${k}`)));
+const has = (c) => ready.has(`${voiceOf(c)}/${c.key}`);
+const shown = () => clips.filter((c) => `${c.lang} ${c.group}` === group);
+function button(label, cls, fn) {
+  const b = document.createElement('button');
+  b.textContent = label; b.className = cls; b.onclick = fn;
+  return b;
+}
+function play(c) {
+  document.querySelectorAll('li.main').forEach((n) => n.classList.remove('main'));
+  const row = document.querySelector(`li[data-key="${c.key}"]`);
+  row?.classList.add('main');
+  row?.scrollIntoView({ block: 'nearest' });
+  player.src = `hasil/${voiceOf(c)}/${c.key}.mp3?${stamp}`;
+  return player.play();
+}
+async function playAll() {
+  const mine = ++playing;
+  for (const c of shown().filter(has)) {
+    const ended = new Promise((r) => { player.onended = player.onerror = r; });
+    await play(c).catch(() => {});
+    await ended;
+    await new Promise((r) => setTimeout(r, 450));
+    if (mine !== playing) return;
+  }
+}
+function summary() {
+  localStorage.setItem(KEY, JSON.stringify([...odd]));
+  $('out').textContent = odd.size ? `Aneh (${odd.size}): ${[...odd].join(' ')}` : 'Tandai klip yang terdengar aneh. Daftarnya muncul di sini.';
+}
+function draw() {
+  $('tabs').replaceChildren(...groups.map((g) => {
+    const b = button(g.toUpperCase().replace(' ', ' · '), '', () => { playing++; player.pause(); group = g; draw(); });
+    b.setAttribute('aria-pressed', String(g === group));
+    return b;
+  }), button('▶ Putar semua', 'utama', playAll), button('■ Berhenti', '', () => { playing++; player.pause(); }));
+  $('list').replaceChildren(...shown().map((c) => {
+    const li = document.createElement('li');
+    li.dataset.key = c.key;
+    li.classList.toggle('aneh', odd.has(c.key));
+    const label = document.createElement('span');
+    const small = document.createElement('small');
+    small.textContent = c.key;
+    label.append(c.text, small);
+    if (has(c)) {
+      li.append(button('▶', 'utama', () => { playing++; play(c); }), label, button('Aneh', '', () => {
+        if (!odd.delete(c.key)) odd.add(c.key);
+        li.classList.toggle('aneh', odd.has(c.key));
+        summary();
+      }));
+    } else li.append(label, 'belum ada');
+    return li;
+  }));
+}
+$('copy').onclick = () => {
+  const range = document.createRange();
+  range.selectNodeContents($('out'));
+  getSelection().removeAllRanges();
+  getSelection().addRange(range);
+  document.execCommand('copy');
+};
+$('info').textContent = `${clips.filter(has).length} dari ${clips.length} klip sudah ada.`;
+const chosen = {};
+function drawVariants() {
+  const all = index?.varian || [];
+  $('varian').hidden = !all.length;
+  $('vlist').replaceChildren(...[...new Set(all.map((v) => v.key))].map((key) => {
+    const li = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = key;
+    li.append(label, ...all.filter((v) => v.key === key).map((v) => button(`${v.no} ▶`, chosen[key] === v.no ? 'pilih' : 'utama', () => {
+      playing++;
+      player.src = `hasil/${v.file}?${stamp}`;
+      player.play();
+      chosen[key] = v.no;
+      drawVariants();
+    })));
+    return li;
+  }));
+  const picks = Object.entries(chosen).map(([k, n]) => `${k}=${n}`).join(' ');
+  $('vcmd').textContent = picks ? `Pilihanmu: ${picks}` : 'Sentuh nomor untuk mendengar. Yang terakhir disentuh menjadi pilihanmu.';
+}
+drawVariants();
+draw();
+summary();
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 // Level 1: gambar-gambar. Level 2: gambar-kata. Level 3: gambar-kata dalam bahasa satunya.
 import { el } from '../../shared/ui.js';
 import { otherLang, PRAISE } from '../../shared/i18n.js';
+import { SAY } from '../../shared/phrases.js';
 import { WORDS, pick, sample, shuffle } from '../../shared/words.js';
 
 export function mount(ctx) {
@@ -63,7 +64,7 @@ export function mount(ctx) {
         ctx.say([pick(PRAISE), { ...a.word, langs: both }]);
         open = [];
         locked = false;
-        if (found === pairs) { locked = true; ctx.later(() => ctx.finish({ mistakes, allowed: pairs }), 3000); }
+        if (found === pairs) { locked = true; ctx.afterSpeech(() => ctx.finish({ mistakes, allowed: pairs }), 3000); }
       }, 550);
     } else {
       ctx.say(card.word, [code]);
@@ -78,9 +79,5 @@ export function mount(ctx) {
   paint();
   ctx.onLang(paint);
   ctx.setProgress(0, pairs);
-  ctx.setPrompt([
-    { id: 'Cari dua gambar yang sama!', en: 'Find two matching pictures!' },
-    { id: 'Cocokkan gambar dan kata!', en: 'Match the picture and the word!' },
-    { id: 'Cocokkan gambar dengan kata Inggris!', en: 'Match the picture and the Indonesian word!' },
-  ][ctx.level - 1]);
+  ctx.setPrompt([SAY.match1, SAY.match2, SAY.match3][ctx.level - 1]);
 }

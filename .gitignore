@@ -1,3 +1,6 @@
 .claude/settings.local.json
 .DS_Store
 Thumbs.db
+
+# Klip percobaan ElevenLabs
+tools/suara/hasil/

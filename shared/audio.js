@@ -1,4 +1,4 @@
-// Suara bicara (bawaan perangkat) dan efek suara (dibuat langsung, tanpa file audio).
+// Suara bicara (klip rekaman, dengan suara bawaan perangkat sebagai cadangan) dan efek suara.
 import { lang } from './i18n.js';
 
 const synth = window.speechSynthesis;
@@ -30,7 +30,77 @@ function pickVoice(code) {
   return same.find((v) => v.default) || same[0] || null;
 }
 
+// --- Klip rekaman -----------------------------------------------------------
+// Satu paket per bahasa. Bila paket atau klipnya tidak ada, suara bawaan dipakai.
+const packs = {};
+const decoded = new Map();
+let nodes = [];
+let turn = 0;
+let busyUntil = 0;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const packsReady = fetch('assets/suara/index.json')
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`suara ${r.status}`))))
+  .then((index) => Promise.all(Object.entries(index).map(async ([code, { file, clips }]) => {
+    const res = await fetch(`assets/suara/${file}`);
+    if (!res.ok) throw new Error(`suara ${res.status}`);
+    packs[code] = { data: await res.arrayBuffer(), clips };
+  })))
+  .catch((err) => console.warn('Memakai suara bawaan', err));
+
+async function clip(code, text) {
+  const key = `${code}:${text}`;
+  if (decoded.has(key)) return decoded.get(key);
+  const [at, length] = packs[code].clips[text];
+  const buffer = await ac.decodeAudioData(packs[code].data.slice(at, at + length));
+  // Buang hening di awal dan akhir supaya potongan kalimat tersambung rapat.
+  const wave = buffer.getChannelData(0);
+  let peak = 0;
+  for (let i = 0; i < wave.length; i++) peak = Math.max(peak, Math.abs(wave[i]));
+  const floor = peak * 0.02;
+  let from = 0;
+  let to = wave.length - 1;
+  while (from < to && Math.abs(wave[from]) < floor) from++;
+  while (to > from && Math.abs(wave[to]) < floor) to--;
+  const pad = buffer.sampleRate * 0.03;
+  const start = Math.max(0, from - pad) / buffer.sampleRate;
+  const end = Math.min(wave.length, to + pad * 2) / buffer.sampleRate;
+  const result = { buffer, start, length: end - start, gain: peak ? Math.min(3, 0.9 / peak) : 1 };
+  decoded.set(key, result);
+  if (decoded.size > 80) decoded.delete(decoded.keys().next().value);
+  return result;
+}
+
+async function playClips(items, mine) {
+  await Promise.race([packsReady, wait(1500)]);
+  if (mine !== turn) return true;
+  if (!ac || !items.every(([code, text]) => packs[code]?.clips[text])) return false;
+  if (ac.state !== 'running') await Promise.race([ac.resume().catch(() => {}), wait(500)]);
+  if (ac.state !== 'running') return mine !== turn;
+  const parts = await Promise.all(items.map(([code, text]) => clip(code, text)));
+  if (mine !== turn) return true;
+  let at = ac.currentTime + 0.03;
+  parts.forEach((p, i) => {
+    const node = ac.createBufferSource();
+    const gain = ac.createGain();
+    node.buffer = p.buffer;
+    gain.gain.value = p.gain;
+    node.connect(gain).connect(ac.destination);
+    node.start(at, p.start, p.length);
+    nodes.push(node);
+    at += p.length + (/[.!?]$/.test(items[i][1]) ? 0.25 : 0.09);
+  });
+  busyUntil = performance.now() + (at - ac.currentTime) * 1000;
+  return true;
+}
+
+export const isSpeaking = () => performance.now() < busyUntil || Boolean(synth && (synth.speaking || synth.pending));
+
 export function stopSpeech() {
+  turn++;
+  busyUntil = 0;
+  nodes.forEach((n) => { try { n.stop(); } catch { /* sudah selesai */ } });
+  nodes = [];
   live = [];
   if (synth && (synth.speaking || synth.pending)) synth.cancel();
 }
@@ -38,23 +108,34 @@ export function stopSpeech() {
 /**
  * say({id, en})               : bahasa aktif
  * say({id, en}, ['id','en'])  : dua bahasa berurutan
- * say([{id,en}, {id,en}])     : beberapa kalimat berurutan
+ * say([{id,en}, {id,en}])     : beberapa potongan berurutan (boleh bersarang)
  */
 export function say(text, langs = [lang()]) {
-  if (!synth) return;
   stopSpeech();
-  const parts = Array.isArray(text) ? text : [text];
-  for (const part of parts) {
-    for (const code of part.langs || langs) {
-      const u = new SpeechSynthesisUtterance(typeof part === 'string' ? part : part[code]);
-      const voice = pickVoice(code);
-      if (voice) u.voice = voice;
-      u.lang = code === 'id' ? 'id-ID' : 'en-US';
-      u.rate = 0.88;
-      u.pitch = 1.12;
-      live.push(u);
-      synth.speak(u);
-    }
+  const mine = turn;
+  const items = [text].flat(Infinity)
+    .flatMap((part) => (part.langs || langs).map((code) => [code, typeof part === 'string' ? part : part[code]]));
+  busyUntil = performance.now() + 2500; // sedang disiapkan
+  playClips(items, mine)
+    .catch((err) => { console.warn('Klip gagal diputar', err); return false; })
+    .then((played) => {
+      if (played || mine !== turn) return;
+      busyUntil = 0;
+      speak(items);
+    });
+}
+
+function speak(items) {
+  if (!synth) return;
+  for (const [code, text] of items) {
+    const u = new SpeechSynthesisUtterance(text);
+    const voice = pickVoice(code);
+    if (voice) u.voice = voice;
+    u.lang = code === 'id' ? 'id-ID' : 'en-US';
+    u.rate = 0.88;
+    u.pitch = 1.12;
+    live.push(u);
+    synth.speak(u);
   }
 }
 

@@ -3,8 +3,9 @@ import { CHILD_NAME } from './config.js';
 import { GAMES } from '../games/registry.js';
 import { lang, onLangChange, t } from './i18n.js';
 import { load, save } from './store.js';
-import { say, sfx, stopSpeech, unlockAudio } from './audio.js';
+import { isSpeaking, say, sfx, stopSpeech, unlockAudio } from './audio.js';
 import { confetti, el, ICON, iconButton, langToggle } from './ui.js';
+import { cheer, SAY } from './phrases.js';
 import { mountHome } from './home.js';
 
 const app = document.getElementById('app');
@@ -15,8 +16,15 @@ document.documentElement.lang = lang();
 for (const type of ['pointerdown', 'pointerup', 'touchend', 'click']) {
   document.addEventListener(type, unlockAudio, { capture: true, passive: true });
 }
-// Cegah cubit-zoom, menu tahan-lama, dan ketuk-dua-kali di iPad.
-document.addEventListener('gesturestart', (e) => e.preventDefault());
+// Kunci layar: cegah cubit-zoom, ketuk-dua-kali, dan menu tahan-lama.
+// Safari iPad mengabaikan user-scalable=no, jadi gerakannya ditahan langsung di sini.
+for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+}
+document.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+}, { passive: false });
+document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeech(); });
@@ -108,6 +116,12 @@ function startGame(game, mount) {
       const id = setTimeout(() => { timers.delete(id); fn(); }, ms);
       timers.add(id);
     },
+    // Lanjut setelah minimal `ms` dan ucapan selesai, supaya kalimat tidak terpotong.
+    afterSpeech(fn, ms) {
+      const limit = performance.now() + ms + 6000;
+      const check = () => (isSpeaking() && performance.now() < limit ? ctx.later(check, 150) : fn());
+      ctx.later(check, ms);
+    },
     // text: {id, en}; tambahkan `speech` bila yang diucapkan berbeda dari yang ditulis.
     setPrompt(text, { speak = true, before = [] } = {}) {
       prompt = text;
@@ -136,13 +150,12 @@ function startGame(game, mount) {
   };
 
   function showEnd(up) {
-    const cheer = { id: `Hebat, ${CHILD_NAME}!`, en: `Great job, ${CHILD_NAME}!` };
-    const next = { id: 'Kamu naik level!', en: 'You reached the next level!' };
+    const bravo = cheer(CHILD_NAME);
     const title = el('h1');
     const sub = el('p');
     const paint = () => {
-      title.textContent = t(cheer);
-      sub.textContent = up ? t(next) : '';
+      title.textContent = t(bravo);
+      sub.textContent = up ? t(SAY.levelUp) : '';
       sub.hidden = !up;
     };
     paint();
@@ -156,7 +169,7 @@ function startGame(game, mount) {
     frame.append(end);
     confetti(end);
     sfx.win();
-    say(up ? [cheer, next] : cheer);
+    say(up ? [bravo, SAY.levelUp] : bravo);
     import('./dino.js').then(({ dinoStage }) => {
       if (!alive) return;
       endStage = dinoStage(host);

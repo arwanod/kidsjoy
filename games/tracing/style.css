@@ -23,4 +23,10 @@
 .tr-strip::before, .tr-strip::after { content: ""; margin: auto; }
 .tr-strip button { flex: none; width: 58px; height: 62px; border-radius: 18px; background: #fff; font-size: 32px; touch-action: pan-x; }
 .tr-strip button[aria-pressed="true"] { background: #2b8f5a; color: #fff; }
+/* Layar iPad: semua huruf terlihat dalam dua baris, tanpa digulir */
+@media (min-width: 701px) {
+  .tr-strip { flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; max-width: 860px; margin: 0 auto; overflow: visible; }
+  .tr-strip::before, .tr-strip::after { display: none; }
+  .tr-strip button { flex: 0 0 calc((100% - 72px) / 13); height: 54px; font-size: 28px; }
+}
 @media (max-width: 700px) { .tr-tabs button { min-width: 0; padding: 0 16px; font-size: 21px; height: 50px; } }

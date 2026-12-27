@@ -62,13 +62,6 @@ const MAKE = {
   },
 };
 
-export const FRUITS = {
-  apple: { emoji: '🍎', id: 'apel', en: 'apple', many: 'apples' },
-  orange: { emoji: '🍊', id: 'jeruk', en: 'orange', many: 'oranges' },
-  strawberry: { emoji: '🍓', id: 'stroberi', en: 'strawberry', many: 'strawberries' },
-  banana: { emoji: '🍌', id: 'pisang', en: 'banana', many: 'bananas' },
-};
-
 const cache = {};
 export function makeFruit(kind) {
   cache[kind] ||= MAKE[kind]();

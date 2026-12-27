@@ -3,6 +3,7 @@ import { el } from '../../shared/ui.js';
 import { load, save } from '../../shared/store.js';
 import { PRAISE, TRY_AGAIN } from '../../shared/i18n.js';
 import { pick } from '../../shared/words.js';
+import { SAY, same } from '../../shared/phrases.js';
 import { LETTER_WORDS, STROKES } from './strokes.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -96,12 +97,8 @@ export function mount(ctx) {
     showGuide();
     ctx.setProgress(done, goal());
     const isNumber = /\d/.test(char);
-    const kind = isNumber ? { id: 'angka', en: 'number' } : { id: 'huruf', en: 'letter' };
-    const spoken = char.toUpperCase();
-    ctx.setPrompt({
-      id: `Tulis ${kind.id} ${char}`, en: `Trace the ${kind.en} ${char}`,
-      speech: { id: `Tulis ${kind.id} ${spoken}`, en: `Trace the ${kind.en} ${spoken}` },
-    });
+    const lead = isNumber ? SAY.traceNumber : SAY.traceLetter;
+    ctx.setPrompt({ id: `${lead.id} ${char}`, en: `${lead.en} ${char}`, speech: [lead, same(char.toUpperCase())] });
   }
 
   function paintInk(s) {
@@ -177,18 +174,18 @@ export function mount(ctx) {
     const up = char.toUpperCase();
     if (/\d/.test(char)) {
       reward.append(el('div', { class: 'tr-count' }, '⭐'.repeat(Number(char)) || '0'));
-      ctx.say([pick(PRAISE), { id: up, en: up }]);
+      ctx.say([pick(PRAISE), same(up)]);
     } else {
       const entry = LETTER_WORDS[ctx.lang()][up];
       if (entry) {
         const cut = entry.indexOf(' ');
         const word = entry.slice(cut + 1);
         reward.append(el('div', { class: 'tr-emoji' }, entry.slice(0, cut)), el('div', { class: 'tr-word' }, word));
-        ctx.say([pick(PRAISE), { id: `${up}. ${word}`, en: `${up}. ${word}` }]);
-      } else ctx.say([pick(PRAISE), { id: up, en: up }]);
+        ctx.say([pick(PRAISE), same(up), same(word)]);
+      } else ctx.say([pick(PRAISE), same(up)]);
     }
     const mine = turn;
-    ctx.later(() => {
+    ctx.afterSpeech(() => {
       if (mine !== turn) return;
       if (setName !== 'name') save(`tracing.at.${setName}`, (index + 1) % chars().length);
       if (done >= goal()) return ctx.finish({ mistakes: strays, allowed: 4 });

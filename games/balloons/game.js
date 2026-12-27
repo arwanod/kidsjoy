@@ -1,54 +1,45 @@
 // Pop Balon (3D).
 // Level 1: warna dan angka 1-10. Level 2: huruf dan angka belasan. Level 3: tambah dan kurang.
 import { PRAISE } from '../../shared/i18n.js';
+import { COLOR_NAMES, equals, minus, plus, popColor, same, SAY } from '../../shared/phrases.js';
 import { pick, rand } from '../../shared/words.js';
 import { THREE, createStage, mat, mesh } from '../../shared/stage3d.js';
 
 const TOTAL = 6;
 const COUNT = 8;
 const R = 0.74;
-const COLORS = [
-  { hex: 0xe5304a, id: 'merah', en: 'red' },
-  { hex: 0x2384e8, id: 'biru', en: 'blue' },
-  { hex: 0xffc91f, id: 'kuning', en: 'yellow' },
-  { hex: 0x2fa862, id: 'hijau', en: 'green' },
-  { hex: 0x8650e6, id: 'ungu', en: 'purple' },
-  { hex: 0xff8420, id: 'oranye', en: 'orange' },
-];
-const same = (s) => ({ id: String(s), en: String(s) });
+const HEX = [0xe5304a, 0x2384e8, 0xffc91f, 0x2fa862, 0x8650e6, 0xff8420];
+const COLORS = COLOR_NAMES.map((name, i) => ({ ...name, hex: HEX[i] }));
 
 function newTask(level, turn) {
   if (level === 1 && turn % 2 === 0) {
     const c = pick(COLORS);
     return {
       need: 3, value: c,
-      prompt: { id: `Pecahkan 3 balon ${c.id}!`, en: `Pop 3 ${c.en} balloons!` },
+      prompt: popColor(c),
       other: () => pick(COLORS.filter((x) => x !== c)), byColor: true,
     };
   }
   if (level === 3) {
-    const minus = rand(2) === 1;
-    const a = 2 + rand(minus ? 9 : 8);
-    const b = 1 + rand(minus ? a - 1 : 10 - a);
-    const value = minus ? a - b : a + b;
+    const less = rand(2) === 1;
+    const a = 2 + rand(less ? 9 : 8);
+    const b = 1 + rand(less ? a - 1 : 10 - a);
+    const value = less ? a - b : a + b;
+    const sum = less ? minus(a, b) : plus(a, b);
     return {
       need: 1, value,
-      prompt: {
-        id: `${a} ${minus ? '−' : '+'} ${b} = ?`, en: `${a} ${minus ? '−' : '+'} ${b} = ?`,
-        speech: { id: `Berapa ${a} ${minus ? 'kurang' : 'tambah'} ${b}?`, en: `What is ${a} ${minus ? 'minus' : 'plus'} ${b}?` },
-      },
-      answer: { id: `${a} ${minus ? 'kurang' : 'tambah'} ${b} sama dengan ${value}`, en: `${a} ${minus ? 'minus' : 'plus'} ${b} equals ${value}` },
+      prompt: { ...same(`${a} ${less ? '−' : '+'} ${b} = ?`), speech: [sum, SAY.howMany] },
+      answer: [sum, equals(value)],
       other: () => { let n; do n = 1 + rand(10); while (n === value); return n; },
     };
   }
   const letters = level === 2 && turn % 2 === 0;
   const make = () => (letters ? String.fromCharCode(65 + rand(26)) : level === 1 ? 1 + rand(10) : 10 + rand(11));
   const value = make();
+  const lead = letters ? SAY.popLetter : SAY.popNumber;
   return {
     need: 2, value,
-    prompt: letters
-      ? { id: `Pecahkan huruf ${value}!`, en: `Pop the letter ${value}!` }
-      : { id: `Pecahkan angka ${value}!`, en: `Pop the number ${value}!` },
+    prompt: { id: `${lead.id} ${value}!`, en: `${lead.en} ${value}!`, speech: [lead, same(value)] },
     other: () => { let x; do x = make(); while (x === value); return x; },
   };
 }
@@ -201,7 +192,7 @@ export function mount(ctx) {
       mistakes++;
       hit.shake = 1;
       ctx.sfx.oops();
-      ctx.say({ id: `Itu ${name.id}.`, en: `That is ${name.en}.` });
+      ctx.say([SAY.thatIs, name]);
       return;
     }
     popped++;
@@ -219,7 +210,7 @@ export function mount(ctx) {
     ctx.say([pick(PRAISE), task.answer || name]);
     hit.node.visible = false;
     for (const b of balloons) { b.leaving = true; b.ok = false; }
-    ctx.later(() => (done >= TOTAL ? ctx.finish({ mistakes, allowed: 3 }) : ask()), task.answer ? 3000 : 1700);
+    ctx.afterSpeech(() => (done >= TOTAL ? ctx.finish({ mistakes, allowed: 3 }) : ask()), task.answer ? 3000 : 1700);
   });
 
   ask();

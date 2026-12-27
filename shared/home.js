@@ -2,13 +2,12 @@ import { GAMES } from '../games/registry.js';
 import { greeting, onLangChange, t } from './i18n.js';
 import { load } from './store.js';
 import { say, sfx } from './audio.js';
+import { SAY } from './phrases.js';
 import { el, ICON, langToggle } from './ui.js';
 
 const HILLS = `<svg class="hills" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
 <path class="h1" d="M0 130C180 20 380 40 560 120S960 200 1200 60V300H0Z"/>
 <path class="h2" d="M0 200C240 110 420 150 640 200S1020 210 1200 150V300H0Z"/></svg>`;
-
-const QUESTION = { id: 'Mau main apa hari ini?', en: 'What shall we play today?' };
 
 export function mountHome(app) {
   let now = greeting();
@@ -41,14 +40,14 @@ export function mountHome(app) {
     home.dataset.part = now.part;
     hi.textContent = t(now.hi);
     part.textContent = t(now);
-    ask.textContent = t(QUESTION);
+    ask.textContent = t(SAY.question);
     labels.forEach(([node, title]) => { node.textContent = t(title); });
     toggle.sync();
   }
   function greet() {
     sfx.jump();
     dino?.play(Math.random() < 0.5 ? 'jump' : 'wave');
-    say([now.hi, now, QUESTION]);
+    say([now.hi, now, SAY.question]);
   }
   paint();
 

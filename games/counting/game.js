@@ -4,12 +4,12 @@ import { el, iconButton } from '../../shared/ui.js';
 import { PRAISE } from '../../shared/i18n.js';
 import { pick, rand, sample, shuffle } from '../../shared/words.js';
 import { THREE, createStage, mat, mesh } from '../../shared/stage3d.js';
-import { FRUITS, makeFruit } from './fruit.js';
+import { amount, equals, FRUITS, plus, same, SAY, wrongFruit } from '../../shared/phrases.js';
+import { makeFruit } from './fruit.js';
 
 const TOTAL = 5;
 const shelfSpot = (i) => new THREE.Vector3((i % 7 - 3) * 0.95, i < 7 ? 2.35 : 1.05, 0.15);
 const boxSpot = (i) => new THREE.Vector3((i % 5 - 2) * 1.04, i < 5 ? -0.72 : -1.76, 0.42);
-const amount = (n, f) => ({ id: `${n} ${f.id}`, en: `${n} ${n === 1 ? f.en : f.many}` });
 
 export function mount(ctx) {
   let items = [];
@@ -89,13 +89,13 @@ export function mount(ctx) {
       const e = FRUITS[x.kind].emoji;
       ctx.setPrompt({
         id: `Masukkan ${ax.id} ${e} ke kotak`, en: `Put ${ax.en} ${e} in the box`,
-        speech: { id: `Masukkan ${ax.id} ke kotak!`, en: `Put ${ax.en} in the box!` },
+        speech: [SAY.putIn, ax],
       });
     } else {
       const ay = amount(y.n, FRUITS[y.kind]);
       ctx.setPrompt({
         id: `${x.n} ${FRUITS[x.kind].emoji} + ${y.n} ${FRUITS[y.kind].emoji}`, en: `${x.n} ${FRUITS[x.kind].emoji} + ${y.n} ${FRUITS[y.kind].emoji}`,
-        speech: { id: `Masukkan ${ax.id}, dan ${ay.id}!`, en: `Put in ${ax.en}, and ${ay.en}!` },
+        speech: [SAY.putIn, ax, SAY.and, ay],
       });
     }
   }
@@ -144,23 +144,19 @@ export function mount(ctx) {
       move(hit, boxSpot(slot));
       ctx.sfx.pop();
     }
-    const n = String(have(hit.kind));
-    ctx.say({ id: n, en: n });
+    ctx.say(same(have(hit.kind)));
   });
 
   function check() {
     if (locked) return;
-    if (!inBox().length) return ctx.say({ id: 'Sentuh buahnya, ya!', en: 'Tap the fruit!' });
+    if (!inBox().length) return ctx.say(SAY.tapFruit);
     const stranger = inBox().find((f) => !wanted.some((w) => w.kind === f.kind));
-    if (stranger) {
-      const f = FRUITS[stranger.kind];
-      return hint({ id: `Ups, ada ${f.id}. Keluarkan dulu, ya!`, en: `Oops, take the ${f.many} out!` });
-    }
+    if (stranger) return hint(wrongFruit(FRUITS[stranger.kind]));
     for (const w of wanted) {
       const gap = w.n - have(w.kind);
       const a = amount(Math.abs(gap), FRUITS[w.kind]);
-      if (gap > 0) return hint({ id: `Kurang ${a.id} lagi!`, en: `We need ${a.en} more!` });
-      if (gap < 0) return hint({ id: `Kebanyakan. Keluarkan ${a.id}!`, en: `Too many. Take ${a.en} out!` });
+      if (gap > 0) return hint([SAY.needMore, a]);
+      if (gap < 0) return hint([SAY.tooMany, a]);
     }
     locked = true;
     done++;
@@ -169,11 +165,11 @@ export function mount(ctx) {
     ctx.setProgress(done, TOTAL);
     const [x, y] = wanted;
     const result = y
-      ? { id: `${x.n} tambah ${y.n} sama dengan ${x.n + y.n}`, en: `${x.n} plus ${y.n} equals ${x.n + y.n}` }
+      ? [plus(x.n, y.n), equals(x.n + y.n)]
       : amount(x.n, FRUITS[x.kind]);
     if (y) ctx.setPrompt({ id: `${x.n} + ${y.n} = ${x.n + y.n}`, en: `${x.n} + ${y.n} = ${x.n + y.n}`, speech: result }, { speak: false });
     ctx.say([pick(PRAISE), result]);
-    ctx.later(() => (done >= TOTAL ? ctx.finish({ mistakes, allowed: 2 }) : ask()), y ? 4000 : 2800);
+    ctx.afterSpeech(() => (done >= TOTAL ? ctx.finish({ mistakes, allowed: 2 }) : ask()), y ? 4000 : 2800);
   }
 
   function hint(text) {
