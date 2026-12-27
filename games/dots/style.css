@@ -1,0 +1,18 @@
+.play-dots { display: flex; justify-content: center; font-family: var(--learn); }
+.dt-board { width: 100%; max-width: 900px; height: 100%; border-radius: 40px; background: var(--paper); touch-action: none; }
+.dt-dot circle { fill: #8c85ad; }
+.dt-dot text { font: 700 6.4px var(--learn); fill: var(--ink); text-anchor: middle; pointer-events: none; }
+.dt-dot.done circle { fill: #1f8fe0; }
+.dt-dot.done text { opacity: .3; }
+.dt-dot.next circle { fill: #2fae6b; stroke: #fff; stroke-width: .8; r: 3.6px; animation: dtpulse .8s infinite alternate; transform-box: fill-box; transform-origin: center; }
+.dt-dot.next text { fill: #1f7a49; font-size: 8px; }
+.dt-dot.hint circle { animation: dtpulse .18s 6 alternate; }
+@keyframes dtpulse { to { transform: scale(1.4); } }
+.dt-ink, .dt-pull { fill: none; stroke: #1f8fe0; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.dt-pull { opacity: .4; }
+.dt-line { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dt-edge { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.yay .dt-art { animation: dtyay .6s 3 alternate ease-in-out; transform-origin: 50px 90px; }
+@keyframes dtyay { from { transform: scale(.96) rotate(-4deg); } to { transform: scale(1.03) rotate(4deg); } }
+.dt-reward { position: absolute; left: 0; right: 0; bottom: 3%; text-align: center; pointer-events: none; }
+.dt-word { display: inline-block; padding: 6px 26px 10px; border-radius: 26px; background: var(--ink); color: #fff; font-size: 36px; animation: rise .5s; }

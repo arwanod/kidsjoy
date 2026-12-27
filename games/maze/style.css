@@ -1,0 +1,14 @@
+.mz-board { width: 100%; height: 100%; touch-action: none; }
+.mz-floor { fill: var(--paper); }
+.mz-wall { fill: none; stroke: #3f8f5f; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.mz-trail { fill: none; stroke: #ffd45c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.mz-hint { fill: none; stroke: #2fae6b; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: .1 2.6; animation: mzhint .5s infinite alternate; }
+@keyframes mzhint { to { opacity: .3; } }
+.mz-board text { font-size: 6.4px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.mz-hero { transition: transform .12s linear; }
+.mz-hero { pointer-events: none; }
+.mz-hero.yay .mz-dodo { animation: mzyay .25s 8 alternate; }
+@keyframes mzyay { to { transform: translateY(-1.2px) rotate(8deg); } }
+.mz-food text { animation: mzfood .8s infinite alternate ease-in-out; transform-box: fill-box; transform-origin: center; }
+@keyframes mzfood { to { transform: scale(1.15); } }
+.mz-food.eaten { opacity: 0; transition: opacity .5s; }

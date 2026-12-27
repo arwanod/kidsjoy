@@ -1,13 +1,13 @@
 // Mode offline. Naikkan VERSION setiap kali ada file yang berubah,
 // supaya iPad mengunduh satu set file baru yang lengkap dan cocok satu sama lain.
-const VERSION = 'kidsjoy-3';
+const VERSION = 'kidsjoy-4';
 const VOICE = 'kidsjoy-suara'; // paket suara besar: tidak diunduh ulang bila isinya sama
-const GAMES = ['tracing', 'letters', 'canvas', 'counting', 'memory', 'balloons'];
+const GAMES = ['tracing', 'shapes', 'dots', 'coloring', 'maze', 'jigsaw', 'canvas', 'letters', 'counting', 'balloons', 'memory'];
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'assets/suara/index.json', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png',
-  ...['app.js', 'audio.js', 'config.js', 'dino.js', 'home.js', 'i18n.js', 'phrases.js', 'stage3d.js', 'store.js', 'style.css', 'ui.js', 'words.js',
+  ...['app.js', 'audio.js', 'config.js', 'dino.js', 'home.js', 'i18n.js', 'phrases.js', 'scenes.js', 'stage3d.js', 'store.js', 'style.css', 'trace.css', 'trace.js', 'ui.js', 'words.js',
     'vendor/three.module.min.js', 'vendor/three.core.min.js'].map((f) => `shared/${f}`),
-  'games/registry.js', 'games/tracing/strokes.js', 'games/counting/fruit.js',
+  'games/registry.js', 'games/tracing/strokes.js', 'games/counting/fruit.js', 'games/shapes/shapes.js', 'games/dots/pictures.js', 'games/jigsaw/photos.js',
   ...GAMES.flatMap((g) => ['game.js', 'style.css', 'thumb.svg'].map((f) => `games/${g}/${f}`)),
 ];
 

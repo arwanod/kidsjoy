@@ -36,6 +36,19 @@ export const SAY = {
   popLetter: { id: 'Pecahkan huruf', en: 'Pop the letter' },
   popNumber: { id: 'Pecahkan angka', en: 'Pop the number' },
   howMany: { id: 'Berapa hasilnya?', en: 'What is the answer?' },
+  // Sambung Titik
+  dotsNumbers: { id: 'Hubungkan titiknya, mulai dari satu!', en: 'Connect the dots, starting from one!' },
+  dotsLetters: { id: 'Hubungkan hurufnya sesuai urutan!', en: 'Connect the letters in order!' },
+  // Labirin
+  mazeGo: { id: 'Bantu Dodo mencari makanannya!', en: 'Help Dodo find the food!' },
+  yum: { id: 'Nyam, nyam!', en: 'Yum, yum!' },
+  // Mewarnai
+  letsColor: { id: 'Yuk, kita warnai', en: "Let's color this:" },
+  bucket: { id: 'Ember cat', en: 'Paint bucket' },
+  brush: { id: 'Kuas', en: 'Paint brush' },
+  // Jigsaw
+  choosePicture: { id: 'Pilih gambarnya!', en: 'Choose a picture!' },
+  buildPicture: { id: 'Susun kepingnya jadi gambar!', en: 'Put the pieces together!' },
 };
 
 export const FRUITS = {
@@ -50,6 +63,12 @@ export const wrongFruit = (f) => ({ id: `Ups, ada ${f.id}. Keluarkan dulu, ya!`,
 export const COLOR_NAMES = [
   { id: 'merah', en: 'red' }, { id: 'biru', en: 'blue' }, { id: 'kuning', en: 'yellow' },
   { id: 'hijau', en: 'green' }, { id: 'ungu', en: 'purple' }, { id: 'oranye', en: 'orange' },
+];
+// Warna di Mewarnai, urut sesuai paletnya.
+export const PAINTS = [
+  { id: 'merah', en: 'red' }, { id: 'oranye', en: 'orange' }, { id: 'kuning', en: 'yellow' }, { id: 'hijau', en: 'green' },
+  { id: 'biru muda', en: 'light blue' }, { id: 'biru', en: 'blue' }, { id: 'ungu', en: 'purple' }, { id: 'merah muda', en: 'pink' },
+  { id: 'cokelat', en: 'brown' }, { id: 'abu-abu', en: 'gray' }, { id: 'hitam', en: 'black' }, { id: 'putih', en: 'white' },
 ];
 export const popColor = (c) => ({ id: `Pecahkan 3 balon ${c.id}!`, en: `Pop 3 ${c.en} balloons!` });
 

@@ -3,8 +3,11 @@
 import { CHILD_NAME } from '../../shared/config.js';
 import { greeting, PRAISE, TRY_AGAIN } from '../../shared/i18n.js';
 import { WORDS } from '../../shared/words.js';
-import { amount, cheer, COLOR_NAMES, equals, FRUITS, minus, plus, popColor, same, SAY, wrongFruit } from '../../shared/phrases.js';
+import { amount, cheer, COLOR_NAMES, equals, FRUITS, minus, PAINTS, plus, popColor, same, SAY, wrongFruit } from '../../shared/phrases.js';
+import { SCENES } from '../../shared/scenes.js';
 import { LETTER_WORDS } from '../../games/tracing/strokes.js';
+import { LINES, SHAPES, THINGS } from '../../games/shapes/shapes.js';
+import { PICTURES } from '../../games/dots/pictures.js';
 
 const HURUF = {
   id: 'A Bé Cé Dé É Èf Gé Ha i Jé Ka Èl Èm Èn O Pé Ki èr Ès Té U Vé Wé Èks Yé Zèt'.split(' '),
@@ -58,7 +61,8 @@ for (const w of WORDS) add('kata', w);
 for (const code of ['id', 'en']) {
   for (const entry of Object.values(LETTER_WORDS[code])) add('kata', same(entry.slice(entry.indexOf(' ') + 1)), [code]);
 }
-for (const c of COLOR_NAMES) add('kata', c);
+for (const c of [...COLOR_NAMES, ...PAINTS]) add('kata', c);
+for (const w of [...LINES, ...SHAPES, ...THINGS, ...PICTURES.flat(), ...SCENES]) add('kata', w);
 for (const hour of [6, 12, 16, 20]) {
   const g = greeting(new Date(2026, 0, 1, hour));
   add('kalimat', g.hi);

@@ -183,5 +183,6 @@ export const sfx = {
   star: () => { tone(1320, 0, 0.12, { vol: 0.12 }); tone(1760, 0.08, 0.22, { vol: 0.12 }); },
   flip: () => tone(420, 0, 0.09, { type: 'triangle', vol: 0.12, to: 620 }),
   note: (i) => tone(440 * 2 ** ([0, 2, 4, 7, 9][i % 5] / 12) * 2 ** (Math.floor(i / 5) % 2), 0, 0.2, { type: 'triangle', vol: 0.09 }),
+  step: (i) => tone(360 + (i % 8) * 40, 0, 0.07, { type: 'triangle', vol: 0.08 }),
   win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.32, { type: 'triangle', vol: 0.2 })),
 };

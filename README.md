@@ -24,6 +24,9 @@ Mode offline hanya aktif lewat HTTPS. Lewat alamat WiFi rumah (`http://192.168..
 | Kosakata | `shared/words.js` |
 | Daftar dan warna game | `games/registry.js` |
 | Satu game | `games/<nama>/` (`game.js`, `style.css`, `thumb.svg`) |
+| Gambar Mewarnai dan Jigsaw | `shared/scenes.js` |
+| Bentuk dan benda di Jejak Bentuk | `games/shapes/shapes.js` |
+| Gambar Sambung Titik | `games/dots/pictures.js` |
 | Maskot | `shared/dino.js` |
 | Kalimat yang diucapkan | `shared/phrases.js` |
 | Ejaan klip suara | `tools/suara/daftar.mjs` |
@@ -31,5 +34,7 @@ Mode offline hanya aktif lewat HTTPS. Lewat alamat WiFi rumah (`http://192.168..
 Klip suara dibuat di komputer dengan `node tools/suara/buat-suara.mjs` (petunjuk ada di awal file itu) dan diperiksa lewat `tools/suara/dengar.html`.
 
 Setelah mengubah file apa pun, naikkan `VERSION` di `sw.js` sebelum mengunggah, supaya iPad mengambil versi baru.
+
+Foto yang ditambahkan di Jigsaw hanya disimpan di perangkat (IndexedDB) dan tidak ikut diunggah.
 
 three.js 0.180 (lisensi MIT) ada di `shared/vendor/`.

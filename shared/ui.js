@@ -23,6 +23,7 @@ export const ICON = {
   check: svg('<path d="m9 25 11 11 20-24"/>'),
   undo: svg('<path d="M16 9 7 18l9 9"/><path d="M8 18h20a11 11 0 0 1 0 22H16"/>'),
   next: svg('<path d="M9 24h29M27 12l12 12-12 12"/>'),
+  eye: svg('<path d="M4 24c10-17 30-17 40 0-10 17-30 17-40 0z"/><circle cx="24" cy="24" r="6" fill="currentColor"/>'),
   star: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 4 6.2 12.9 14.2 1.9-10.4 9.8 2.6 14L24 35.7l-12.6 6.9 2.6-14L3.6 18.8l14.2-1.9z" fill="#ffc22e" stroke="#e08a00" stroke-width="2.5" stroke-linejoin="round"/></svg>',
 };
 

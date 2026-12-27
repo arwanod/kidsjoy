@@ -1,0 +1,8 @@
+@import '../../shared/trace.css';
+.sh-icon { display: grid; place-items: center; height: 100%; }
+.sh-icon svg { width: 42px; height: 42px; fill: none; stroke: currentColor; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.play-shapes .tr-base { stroke-width: 12; }
+.play-shapes .tr-ink { stroke-width: 8; }
+.play-shapes .tr-strip { max-width: 780px; }
+@media (min-width: 701px) { .play-shapes .tr-strip button { flex: 0 0 min(58px, calc((100% - 67px) / 12)); } }
+.sh-extra { animation: rise .5s .2s both; }
