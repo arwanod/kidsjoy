@@ -1,0 +1,26 @@
+.play-tracing { display: flex; flex-direction: column; gap: 10px; font-family: var(--learn); }
+.tr-tabs { flex: none; display: flex; justify-content: center; gap: 10px; }
+.tr-tabs button { min-width: 92px; height: 58px; padding: 0 20px; border-radius: 29px; background: rgba(255, 255, 255, .7); font-size: 26px; }
+.tr-tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.tr-mid { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; }
+.tr-board { height: 100%; width: 100%; max-width: 760px; border-radius: 40px; background: var(--paper); touch-action: none; }
+.tr-board path { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.tr-base { stroke: #e6e2f2; stroke-width: 15; }
+.tr-dash { stroke: #a39dc0; stroke-width: 1.4; stroke-dasharray: .1 5; }
+.tr-ink { stroke-width: 12; }
+.tr-start { fill: #2fae6b; stroke: #fff; stroke-width: 1.4; animation: trpulse 1s infinite alternate; transform-box: fill-box; transform-origin: center; }
+.tr-runner { fill: #2fae6b; opacity: .55; }
+.tr-num { fill: #fff; font: 700 8px var(--ui); text-anchor: middle; }
+.tr-guide { pointer-events: none; }
+@keyframes trpulse { to { transform: scale(1.18); } }
+.tr-board.yay path { animation: tryay .5s 2 alternate; transform-origin: 50px 50px; }
+@keyframes tryay { to { transform: scale(1.07) rotate(3deg); } }
+.tr-reward { position: absolute; right: 3%; bottom: 8%; text-align: center; pointer-events: none; }
+.tr-emoji { font-size: clamp(70px, 13vw, 150px); line-height: 1.1; animation: rise .5s cubic-bezier(.2, 1.6, .5, 1); }
+.tr-word { padding: 4px 20px 8px; border-radius: 24px; background: var(--ink); color: #fff; font-size: 32px; }
+.tr-count { max-width: 200px; font-size: 48px; animation: rise .5s; }
+.tr-strip { flex: none; display: flex; gap: 8px; overflow-x: auto; touch-action: pan-x; padding: 2px; }
+.tr-strip::before, .tr-strip::after { content: ""; margin: auto; }
+.tr-strip button { flex: none; width: 58px; height: 62px; border-radius: 18px; background: #fff; font-size: 32px; touch-action: pan-x; }
+.tr-strip button[aria-pressed="true"] { background: #2b8f5a; color: #fff; }
+@media (max-width: 700px) { .tr-tabs button { min-width: 0; padding: 0 16px; font-size: 21px; height: 50px; } }

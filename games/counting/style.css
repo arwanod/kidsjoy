@@ -1,0 +1,4 @@
+.play-counting { overflow: hidden; }
+.play-counting .stage3d { position: absolute; top: 0; left: 0; }
+.ct-check { position: absolute; right: 10px; bottom: 10px; }
+@media (max-width: 700px) { .ct-check { width: 84px; height: 84px; right: 0; bottom: 0; } }
