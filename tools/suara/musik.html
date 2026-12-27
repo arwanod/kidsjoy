@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id"><meta charset="utf-8"><title>Dengar musik</title><meta name="viewport" content="width=device-width"><base href="../../">
+<style>body{font:18px system-ui;max-width:640px;margin:40px auto;padding:0 16px}button{font:inherit;padding:12px 18px;margin:4px;border-radius:12px;border:1px solid #999;cursor:pointer}</style>
+<h1>Dengar musik</h1><p>"Sambungan" mulai 6 detik sebelum lagu berulang. Lompatannya terjadi di hitungan nol.</p><div id="list"></div><p id="info">&nbsp;</p>
+<script type="module">
+import { prepare, source } from './shared/music.js';
+let ac, now, timer;
+const info = document.getElementById('info');
+function stop() { now?.node.stop(); now = null; clearInterval(timer); info.textContent = '\u00a0'; }
+async function play(name, seam) {
+  ac ??= new AudioContext(); stop();
+  const track = await prepare(ac, name);
+  now = source(ac, track);
+  now.gain.gain.value = track.level * 4; // lebih keras daripada di app supaya mudah dinilai
+  const from = seam ? track.loopEnd - 6 : 0, t0 = ac.currentTime;
+  now.node.start(0, from);
+  timer = setInterval(() => { const left = track.loopEnd - from - (ac.currentTime - t0); info.textContent = left > 0 ? `${name}: berulang dalam ${left.toFixed(1)} detik` : `${name}: sudah berulang`; }, 100);
+}
+for (const name of ['menu', 'tenang', 'petualangan']) {
+  const row = document.createElement('div'); row.append(`${name} `);
+  for (const [label, seam] of [['Putar', false], ['Sambungan', true]]) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => play(name, seam); row.append(b); }
+  document.getElementById('list').append(row);
+}
+const b = document.createElement('button'); b.textContent = 'Berhenti'; b.onclick = stop; document.getElementById('list').append(b);
+</script></html>

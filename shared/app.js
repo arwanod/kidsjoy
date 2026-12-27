@@ -3,8 +3,9 @@ import { CHILD_NAME } from './config.js';
 import { GAMES } from '../games/registry.js';
 import { lang, onLangChange, t } from './i18n.js';
 import { load, save } from './store.js';
-import { isSpeaking, say, sfx, stopSpeech, unlockAudio } from './audio.js';
+import { isSpeaking, pauseAudio, say, sfx, stopSpeech, unlockAudio } from './audio.js';
 import { confetti, el, ICON, iconButton, langToggle } from './ui.js';
+import { setMood, wakeMusic } from './music.js';
 import { cheer, SAY } from './phrases.js';
 import { mountHome } from './home.js';
 
@@ -14,7 +15,7 @@ let visit = 0;
 
 document.documentElement.lang = lang();
 for (const type of ['pointerdown', 'pointerup', 'touchend', 'click']) {
-  document.addEventListener(type, unlockAudio, { capture: true, passive: true });
+  document.addEventListener(type, () => { unlockAudio(); wakeMusic(); }, { capture: true, passive: true });
 }
 // Kunci layar: cegah cubit-zoom, ketuk-dua-kali, dan menu tahan-lama.
 // Safari iPad mengabaikan user-scalable=no, jadi gerakannya ditahan langsung di sini.
@@ -27,7 +28,11 @@ document.addEventListener('touchmove', (e) => {
 document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeech(); });
+// Hening total saat app ditinggal atau iPad dikunci, lanjut lagi saat dibuka.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopSpeech();
+  pauseAudio(document.hidden);
+});
 
 window.addEventListener('hashchange', route);
 route();
@@ -49,8 +54,10 @@ function route() {
   const game = GAMES.find((g) => g.id === id);
   clear();
   const mine = ++visit;
-  if (game) openGame(game, mine);
-  else cleanup = mountHome(app);
+  if (game) {
+    setMood(game.music ?? null);
+    openGame(game, mine);
+  } else cleanup = mountHome(app);
 }
 
 function loadCss(id) {

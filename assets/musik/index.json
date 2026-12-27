@@ -1,0 +1,17 @@
+{
+ "menu": {
+  "file": "menu-9ae2f130e7.mp3",
+  "start": 5.75,
+  "length": 50
+ },
+ "tenang": {
+  "file": "tenang-5385e13221.mp3",
+  "start": 4.88,
+  "length": 51
+ },
+ "petualangan": {
+  "file": "petualangan-4e8a634063.mp3",
+  "start": 2.02,
+  "length": 50
+ }
+}

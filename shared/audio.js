@@ -94,6 +94,7 @@ async function playClips(items, mine) {
   return true;
 }
 
+export const audioContext = () => ac;
 export const isSpeaking = () => performance.now() < busyUntil || Boolean(synth && (synth.speaking || synth.pending));
 
 export function stopSpeech() {
@@ -156,6 +157,10 @@ export function unlockAudio() {
     u.volume = 0;
     synth.speak(u);
   }
+}
+
+export function pauseAudio(paused) {
+  if (ac) (paused ? ac.suspend() : ac.resume()).catch(() => {});
 }
 
 function tone(freq, start, dur, { type = 'sine', vol = 0.2, to } = {}) {

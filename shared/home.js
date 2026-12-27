@@ -2,6 +2,7 @@ import { GAMES } from '../games/registry.js';
 import { greeting, onLangChange, t } from './i18n.js';
 import { load } from './store.js';
 import { say, sfx } from './audio.js';
+import { isMusicOn, setMood, setMusicOn } from './music.js';
 import { SAY } from './phrases.js';
 import { el, ICON, langToggle } from './ui.js';
 
@@ -19,6 +20,13 @@ export function mountHome(app) {
   const bubble = el('button', { class: 'bubble', type: 'button', onclick: greet }, hi, part, ask);
   const host = el('button', { class: 'home-dino', type: 'button', 'aria-label': 'Dodo', onclick: greet });
   const toggle = langToggle();
+  const musicButton = el('button', { class: 'round music', type: 'button', 'aria-label': 'Musik / Music', html: ICON.music, onclick: () => {
+    sfx.tap();
+    setMusicOn(!isMusicOn());
+    paintMusic();
+  } });
+  const paintMusic = () => musicButton.setAttribute('aria-pressed', String(isMusicOn()));
+  paintMusic();
   const labels = [];
   const tiles = el('nav', { class: 'tiles' }, ...GAMES.map((g, i) => {
     const label = el('span', { class: 'tile-name' });
@@ -31,7 +39,7 @@ export function mountHome(app) {
   const home = el('div', { class: 'home' },
     el('div', { class: 'sky', 'aria-hidden': 'true', html: `<i class="orb"></i><i class="cloud a"></i><i class="cloud b"></i>${HILLS}` }),
     el('div', { class: 'home-top' },
-      el('div', { class: 'stars' }, el('span', { html: ICON.star }), el('b', {}, String(load('stars', 0)))), toggle),
+      el('div', { class: 'stars' }, el('span', { html: ICON.star }), el('b', {}, String(load('stars', 0)))), musicButton, toggle),
     el('div', { class: 'home-side' }, bubble, host), tiles);
   app.append(home);
 
@@ -43,6 +51,7 @@ export function mountHome(app) {
     ask.textContent = t(SAY.question);
     labels.forEach(([node, title]) => { node.textContent = t(title); });
     toggle.sync();
+    setMood(now.part === 'night' ? 'tenang' : 'menu'); // malam: lagu yang lebih lembut
   }
   function greet() {
     sfx.jump();

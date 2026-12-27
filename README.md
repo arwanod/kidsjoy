@@ -29,6 +29,8 @@ Mode offline hanya aktif lewat HTTPS. Lewat alamat WiFi rumah (`http://192.168..
 | Gambar Sambung Titik | `games/dots/pictures.js` |
 | Maskot | `shared/dino.js` |
 | Kalimat yang diucapkan | `shared/phrases.js` |
+| Musik latar (file, titik loop) | `assets/musik/index.json` |
+| Volume musik | `shared/music.js` |
 | Ejaan klip suara | `tools/suara/daftar.mjs` |
 
 Klip suara dibuat di komputer dengan `node tools/suara/buat-suara.mjs` (petunjuk ada di awal file itu) dan diperiksa lewat `tools/suara/dengar.html`.
